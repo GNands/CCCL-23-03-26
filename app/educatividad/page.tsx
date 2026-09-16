@@ -13,7 +13,7 @@ const programas = [
     title: 'Talleres formativos',
     subtitle: 'Danza de las Tijeras, Violín y Arpa',
     sumilla: 'Programas de formación integral donde herederos de la tradición comparten su maestría. Incluye la enseñanza de la Danza de las Tijeras, declarada Patrimonio de la Humanidad.',
-    image: 'https://picsum.photos/seed/talleres1/800/600',
+    image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&auto=format&fit=crop&q=80',
     details: [
       "Nivel básico, intermedio y avanzado",
       "Clases personalizadas y grupales",
@@ -25,7 +25,7 @@ const programas = [
     title: 'Funciones didácticas',
     subtitle: 'Mediación cultural para instituciones',
     sumilla: 'Experiencias escénicas diseñadas para colegios, universidades y grupos, fomentando la apreciación crítica y el vínculo con nuestras raíces.',
-    image: 'https://picsum.photos/seed/funciones1/800/600',
+    image: 'https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=800&auto=format&fit=crop&q=80',
     details: [
       "Guías pedagógicas incluidas",
       "Conversatorios post-función",
@@ -49,7 +49,7 @@ export default function EducatividadPage() {
           playsInline
           suppressHydrationWarning
           className="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-luminosity"
-          poster="https://picsum.photos/seed/educatividad-poster/1920/1080?blur=10"
+          poster="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=1920&auto=format&fit=crop&q=80"
         >
           <source src="https://storage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4" type="video/mp4" />
         </video>
@@ -58,8 +58,11 @@ export default function EducatividadPage() {
 
         <div className="relative z-10 px-6 lg:px-10 max-w-4xl mx-auto flex flex-col items-center w-full mt-20">
           <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-emerald-600 dark:text-emerald-500 mb-4">Educación Viva</span>
-          <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-500 mb-4">
-            El arte que <DynamicText words={["Transforma", "Educa", "Conecta", "Perdura"]} highlightClass="text-emerald-500" />
+          <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-500 mb-4 text-center">
+            <span className="block">El arte que</span>
+            <span className="block">
+              <DynamicText words={["Transforma", "Educa", "Conecta", "Perdura"]} highlightClass="text-emerald-500" />
+            </span>
           </h1>
           <h2 className="text-xl md:text-2xl font-light text-slate-800 dark:text-slate-200 transition-colors duration-500 italic">
             Descubre nuestros programas de formación y mediación cultural

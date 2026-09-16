@@ -7,7 +7,7 @@ import DynamicText from '@/components/dynamic-text';
 import Image from 'next/image';
 import Link from 'next/link';
 import Footer from '@/components/footer';
-import { Calendar, User, History, Users } from 'lucide-react';
+import { Calendar, User, History, Users, Download } from 'lucide-react';
 
 export default function ElCentroPage() {
   return (
@@ -78,9 +78,21 @@ export default function ElCentroPage() {
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/80 border border-amber-500/20 text-xs text-slate-600 dark:text-slate-400 space-y-1">
-                <span className="font-bold text-amber-600 dark:text-amber-400 block uppercase tracking-wider text-[10px]">Trayectoria</span>
-                <p>Más de 35 años consagrados al violín andino tradicional y la difusión de la Danza de las Tijeras.</p>
+              <div className="space-y-4">
+                <div className="p-4 rounded-2xl bg-white/70 dark:bg-slate-900/80 border border-amber-500/20 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+                  <span className="font-bold text-amber-600 dark:text-amber-400 block uppercase tracking-wider text-[10px]">Trayectoria</span>
+                  <p>Más de 35 años consagrados al violín andino tradicional y la difusión de la Danza de las Tijeras.</p>
+                </div>
+
+                <a
+                  id="btn-download-dossier-director"
+                  href="/dossier-artistico-director.pdf"
+                  download="Dossier-Artistico-Juan-Andres-Lares.pdf"
+                  className="w-full flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white font-medium text-sm transition-all duration-300 shadow-md shadow-amber-600/20 hover:shadow-lg hover:shadow-amber-600/30 group cursor-pointer"
+                >
+                  <Download className="w-4 h-4 transition-transform group-hover:-translate-y-0.5" />
+                  <span>Descargar Dossier Artístico (PDF)</span>
+                </a>
               </div>
             </div>
 
