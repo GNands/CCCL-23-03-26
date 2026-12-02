@@ -4,8 +4,19 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Play, Image as ImageIcon, X } from 'lucide-react';
+import { type CmsRecord, text, paragraphs, imageUrl, list, byOrder } from '@/lib/cms';
 
-const timelineEvents = [
+type TimelineEvent = {
+  id: number | string;
+  year: string;
+  title: string;
+  type: string;
+  thumbnail: string;
+  gallery: string[];
+};
+
+// Respaldo: se muestra si el CMS no responde.
+const timelineRespaldo: TimelineEvent[] = [
   {
     id: 1,
     year: "1990",
@@ -80,8 +91,22 @@ const timelineEvents = [
   }
 ];
 
-export default function Timeline() {
-  const [selectedEvent, setSelectedEvent] = useState<typeof timelineEvents[0] | null>(null);
+export default function Timeline({ registros = [] }: { registros?: CmsRecord[] }) {
+  const [selectedEvent, setSelectedEvent] = useState<TimelineEvent | null>(null);
+
+  // Hitos desde el CMS (registros con tipo_de_bloque = "hito").
+  const intro = registros.find((r) => text(r, 'tipo_de_bloque') === 'timeline-intro');
+  const hitos = byOrder(registros.filter((r) => text(r, 'tipo_de_bloque') === 'hito'));
+  const timelineEvents: TimelineEvent[] = hitos.length
+    ? hitos.map((r) => ({
+        id: r.slug,
+        year: text(r, 'ano'),
+        title: text(r, 'title'),
+        type: text(r, 'tipo_de_medio', 'image'),
+        thumbnail: imageUrl(r, 'imagen'),
+        gallery: list(r, 'galeria'),
+      }))
+    : timelineRespaldo;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: 'left' | 'right') => {
@@ -92,7 +117,7 @@ export default function Timeline() {
     }
   };
 
-  const handleEventClick = (event: typeof timelineEvents[0]) => {
+  const handleEventClick = (event: TimelineEvent) => {
     setSelectedEvent(event);
     setTimeout(() => {
       document.getElementById('gallery-view')?.scrollIntoView({ behavior: 'smooth' });
@@ -102,10 +127,10 @@ export default function Timeline() {
   return (
     <div className="w-full py-20 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 mb-10 text-center">
-        <span className="text-[10px] uppercase tracking-[0.3em] text-amber-600 dark:text-amber-500 font-bold mb-3 block">Evolución</span>
-        <h2 className="text-4xl md:text-5xl font-serif font-bold text-slate-900 dark:text-white mb-4">Nuestra Línea de Tiempo</h2>
+        <span className="text-[10px] uppercase tracking-[0.3em] text-amber-600 dark:text-amber-500 font-bold mb-3 block">{text(intro, 'etiqueta', 'Evolución')}</span>
+        <h2 className="text-4xl md:text-5xl font-serif font-bold text-slate-900 dark:text-white mb-4">{text(intro, 'title', 'Nuestra Línea de Tiempo')}</h2>
         <p className="text-base md:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto font-light">
-          Un recorrido por los hitos más importantes que han marcado nuestra historia y el legado de la cultura Chanka.
+          {paragraphs(intro, 'texto', ['Un recorrido por los hitos más importantes que han marcado nuestra historia y el legado de la cultura Chanka.']).join(' ')}
         </p>
       </div>
 
@@ -151,13 +176,15 @@ export default function Timeline() {
                 <div className={`absolute left-1/2 -translate-x-1/2 w-full transition-transform duration-300 ${isTop ? 'bottom-full mb-6' : 'top-full mt-6'}`}>
                   <div className={`bg-white dark:bg-slate-900 border-2 ${selectedEvent?.id === event.id ? 'border-amber-500 shadow-[0_0_25px_rgba(245,158,11,0.25)]' : 'border-amber-500/20'} rounded-3xl p-5 shadow-lg transition-all group-hover:shadow-2xl group-hover:border-amber-500/60`}>
                     <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-3.5 bg-slate-100 dark:bg-slate-800">
-                      <Image 
-                        src={event.thumbnail} 
-                        alt={event.title} 
-                        fill 
-                        className="object-cover transition-transform duration-700 group-hover:scale-105" 
-                        referrerPolicy="no-referrer"
-                      />
+                      {event.thumbnail && (
+                        <Image
+                          src={event.thumbnail}
+                          alt={event.title}
+                          fill
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                          referrerPolicy="no-referrer"
+                        />
+                      )}
                       <div className="absolute inset-0 transition-colors flex items-center justify-center bg-black/20 group-hover:bg-black/40">
                         {event.type === 'video' ? (
                           <div className="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-lg">

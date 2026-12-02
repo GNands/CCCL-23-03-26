@@ -4,8 +4,12 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
 import Image from 'next/image';
+import { useCmsCollection, text, paragraphs, list, byOrder } from '@/lib/cms';
 
-const tabs = [
+type Tab = { id: string; title: string; subtitle: string; slides: { text: string; image: string }[] };
+
+// Respaldo: se muestra si el CMS no responde.
+const tabsRespaldo: Tab[] = [
   {
     id: 'quienes-somos',
     title: '¿Quiénes somos?',
@@ -55,10 +59,29 @@ const tabs = [
 ];
 
 export default function ElCentroTabs() {
-  const [activeTab, setActiveTab] = useState(tabs[0].id);
+  // Cada registro de "el-centro-diapositivas" es una pestaña; cada párrafo de su texto es una diapositiva.
+  const registros = useCmsCollection('el-centro-diapositivas');
+  const tabsCms: Tab[] = byOrder(registros).map((r, i) => {
+    const respaldo = tabsRespaldo[i % tabsRespaldo.length];
+    const imagenes = list(r, 'imagen').filter((url) => /^(https?:)?\//.test(url));
+    return {
+      id: r.slug,
+      title: text(r, 'seccion', text(r, 'title')),
+      subtitle: text(r, 'subtitulo_de_seccion'),
+      slides: paragraphs(r, 'texto').map((parrafo, j) => ({
+        text: parrafo,
+        image: imagenes.length ? imagenes[j % imagenes.length] : respaldo.slides[j % respaldo.slides.length].image,
+      })),
+    };
+  }).filter((tab) => tab.slides.length > 0);
+  const tabs = tabsCms.length ? tabsCms : tabsRespaldo;
+
+  const [activeTab, setActiveTab] = useState(tabsRespaldo[0].id);
   const [currentSlide, setCurrentSlide] = useState(0);
 
-  const activeTabData = tabs.find(t => t.id === activeTab)!;
+  // Si la pestaña activa ya no existe (por ejemplo, al llegar los datos del CMS), usamos la primera.
+  const activeTabData = tabs.find(t => t.id === activeTab) ?? tabs[0];
+  const slideIndex = Math.min(currentSlide, activeTabData.slides.length - 1);
 
   const handleTabChange = (id: string) => {
     setActiveTab(id);
@@ -66,11 +89,11 @@ export default function ElCentroTabs() {
   };
 
   const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % activeTabData.slides.length);
+    setCurrentSlide((slideIndex + 1) % activeTabData.slides.length);
   };
 
   const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + activeTabData.slides.length) % activeTabData.slides.length);
+    setCurrentSlide((slideIndex - 1 + activeTabData.slides.length) % activeTabData.slides.length);
   };
 
   return (
@@ -84,15 +107,15 @@ export default function ElCentroTabs() {
                 key={tab.id}
                 onClick={() => handleTabChange(tab.id)}
                 className={`text-left p-6 rounded-2xl border-2 transition-all duration-300 ${
-                  activeTab === tab.id 
+                  activeTabData.id === tab.id 
                     ? 'border-amber-500 bg-amber-500/10 shadow-[0_0_20px_rgba(245,158,11,0.2)]' 
                     : 'border-slate-200 dark:border-slate-800 hover:border-amber-500/50 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                 }`}
               >
-                <h2 className={`text-2xl font-bold mb-2 transition-colors duration-300 ${activeTab === tab.id ? 'text-amber-600 dark:text-amber-500' : 'text-slate-900 dark:text-white'}`}>
+                <h2 className={`text-2xl font-bold mb-2 transition-colors duration-300 ${activeTabData.id === tab.id ? 'text-amber-600 dark:text-amber-500' : 'text-slate-900 dark:text-white'}`}>
                   {tab.title}
                 </h2>
-                <h3 className={`text-lg font-medium transition-colors duration-300 ${activeTab === tab.id ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                <h3 className={`text-lg font-medium transition-colors duration-300 ${activeTabData.id === tab.id ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
                   {tab.subtitle}
                 </h3>
               </button>
@@ -104,7 +127,7 @@ export default function ElCentroTabs() {
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-amber-500/30 p-6 md:p-10 shadow-xl overflow-hidden min-h-[500px] flex flex-col transition-colors duration-500">
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={`${activeTab}-${currentSlide}`}
+                  key={`${activeTabData.id}-${slideIndex}`}
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -20 }}
@@ -113,14 +136,14 @@ export default function ElCentroTabs() {
                 >
                   <div className="relative w-full h-64 md:h-80 rounded-2xl overflow-hidden mb-8 border border-amber-500/20">
                     <Image 
-                      src={activeTabData.slides[currentSlide].image} 
+                      src={activeTabData.slides[slideIndex].image} 
                       alt={activeTabData.title} 
                       fill 
                       className="object-cover" 
                     />
                   </div>
                   <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed text-justify flex-grow">
-                    {activeTabData.slides[currentSlide].text}
+                    {activeTabData.slides[slideIndex].text}
                   </p>
                 </motion.div>
               </AnimatePresence>
@@ -131,7 +154,7 @@ export default function ElCentroTabs() {
                   {activeTabData.slides.map((_, idx) => (
                     <div 
                       key={idx} 
-                      className={`w-2 h-2 rounded-full transition-all duration-300 ${idx === currentSlide ? 'w-8 bg-amber-500' : 'bg-slate-300 dark:bg-slate-700'}`}
+                      className={`w-2 h-2 rounded-full transition-all duration-300 ${idx === slideIndex ? 'w-8 bg-amber-500' : 'bg-slate-300 dark:bg-slate-700'}`}
                     />
                   ))}
                 </div>
