@@ -27,12 +27,12 @@ const PROXY_URL = '/cms.php';
 // Guardamos cada consulta para no repetirla si dos componentes piden la misma colección.
 const cache = new Map<string, Promise<CmsRecord[]>>();
 
-/** Pide todos los registros publicados de una colección (hasta 100). */
+/** Pide todos los registros publicados de una colección. */
 export function getCollection(collection: string): Promise<CmsRecord[]> {
   const cached = cache.get(collection);
   if (cached) return cached;
 
-  const request = fetch(`${PROXY_URL}?collection=${encodeURIComponent(collection)}&limit=100`)
+  const request = fetch(`${PROXY_URL}?collection=${encodeURIComponent(collection)}`)
     .then(async (res) => {
       if (!res.ok) throw new Error(`CMS respondió ${res.status}`);
       const json = (await res.json()) as CmsListResponse;

@@ -47,16 +47,12 @@ if (is_array($allowed) && !in_array($collection, $allowed, true)) {
     responder(404, ['error' => 'Colección no disponible']);
 }
 
-$query = [];
-if (isset($_GET['slug']) && $_GET['slug'] !== '') {
-    if (!preg_match('/^[A-Za-z0-9_-]{1,120}$/', $_GET['slug'])) {
-        responder(400, ['error' => 'Slug no válido']);
-    }
-    $query['slug'] = $_GET['slug'];
-} else {
-    $query['limit'] = max(1, min(100, (int) ($_GET['limit'] ?? 100)));
-    $query['offset'] = max(0, (int) ($_GET['offset'] ?? 0));
+// Con ?slug=... se pide un solo registro; sin slug, se piden todos los registros publicados.
+$slug = $_GET['slug'] ?? '';
+if ($slug !== '' && !preg_match('/^[A-Za-z0-9_-]{1,120}$/', $slug)) {
+    responder(400, ['error' => 'Slug no válido']);
 }
+$query = $slug !== '' ? ['slug' => $slug] : ['todos' => 1];
 
 // 3. Caché corta en disco para no consultar el CMS en cada visita.
 $cacheSeconds = (int) ($config['cache_seconds'] ?? 60);
@@ -70,22 +66,49 @@ if ($cacheSeconds > 0 && is_file($cacheFile) && (time() - filemtime($cacheFile))
 }
 
 // 4. Consultar el CMS.
-$url = rtrim($config['api_url'], '/') . '/api/v1/' . rawurlencode($config['project_id'])
-    . '/' . rawurlencode($collection) . '?' . http_build_query($query);
+function consultarCms($config, $collection, $params)
+{
+    $url = rtrim($config['api_url'], '/') . '/api/v1/' . rawurlencode($config['project_id'])
+        . '/' . rawurlencode($collection) . '?' . http_build_query($params);
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 10,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_HTTPHEADER => [
+            'Authorization: Bearer ' . $config['api_key'],
+            'Accept: application/json',
+        ],
+    ]);
+    $body = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return [$body, $status];
+}
 
-$ch = curl_init($url);
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_TIMEOUT => 10,
-    CURLOPT_CONNECTTIMEOUT => 5,
-    CURLOPT_HTTPHEADER => [
-        'Authorization: Bearer ' . $config['api_key'],
-        'Accept: application/json',
-    ],
-]);
-$body = curl_exec($ch);
-$status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
+if ($slug !== '') {
+    [$body, $status] = consultarCms($config, $collection, ['slug' => $slug]);
+} else {
+    // El CMS entrega como máximo 50 registros por consulta: pedimos página por página
+    // (usando nextOffset) y juntamos todo en una sola respuesta.
+    $todos = [];
+    $offset = 0;
+    for ($pagina = 0; $pagina < 20; $pagina++) {
+        [$body, $status] = consultarCms($config, $collection, ['limit' => 50, 'offset' => $offset]);
+        if ($body === false || $status !== 200) {
+            break;
+        }
+        $json = json_decode($body, true);
+        $todos = array_merge($todos, $json['data'] ?? []);
+        if (!isset($json['nextOffset']) || !is_numeric($json['nextOffset'])) {
+            break;
+        }
+        $offset = (int) $json['nextOffset'];
+    }
+    if ($body !== false && $status === 200) {
+        $body = json_encode(['data' => $todos, 'nextOffset' => null], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+}
 
 if ($body === false || $status === 0) {
     // Si el CMS no responde, devolvemos la última copia guardada (aunque sea antigua).
@@ -109,4 +132,5 @@ if ($status === 200) {
 }
 
 // Errores del CMS (401 clave incorrecta, 404 colección inexistente, etc.).
-responder($status, ['error' => 'El CMS respondió con un error', 'status' => $status]);
+$detalle = json_decode((string) $body, true);
+responder($status, ['error' => 'El CMS respondió con un error', 'status' => $status, 'detalle' => $detalle['error'] ?? null]);
