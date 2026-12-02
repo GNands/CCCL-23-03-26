@@ -5,3 +5,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Configuración secreta del puente con el CMS
+cms-config.php
+/out/
+*.zip
+tsconfig.tsbuildinfo

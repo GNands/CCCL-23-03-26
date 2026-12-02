@@ -1,0 +1,9 @@
+# Configuración para Apache (cPanel / Banahosting)
+Options -Indexes
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+# Por si alguien sube cms-config.php dentro de public_html: impedir que se descargue.
+<Files "cms-config.php">
+  Require all denied
+</Files>
