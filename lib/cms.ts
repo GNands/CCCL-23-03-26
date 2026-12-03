@@ -203,3 +203,9 @@ export function useCards(pagina: string, seccion: string, enabled = true): CmsRe
   if (!enabled) return [];
   return byOrder(registros.filter((r) => text(r, 'pagina') === pagina && text(r, 'seccion') === seccion));
 }
+
+/** Convierte una fecha del CMS ("2025-05-16" o "2025-05-16T00:00:00Z") a "16/05/2025". */
+export function formatDate(value: string, fallback = ''): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : fallback;
+}

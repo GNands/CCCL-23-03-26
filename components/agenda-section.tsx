@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Calendar, Clock, MapPin, X, Ticket, Download, ArrowRight } from 'lucide-react';
 import { useAppContext } from '@/components/app-provider';
-import { useSiteSections, pick, text, splitLast } from '@/lib/cms';
+import { useSiteSections, useCmsCollection, imageUrl, formatDate, text } from '@/lib/cms';
 
 const agendaEvents = [
   {
@@ -54,6 +54,29 @@ export default function AgendaSection() {
   const [selectedEvent, setSelectedEvent] = useState<typeof agendaEvents[0] | null>(null);
   const { t, language } = useAppContext();
   const cab = useSiteSections('inicio', language === 'es')('agenda');
+  const eventosCms = useCmsCollection('eventos');
+  // Si el CMS tiene eventos, mandan los del CMS (ordenados por fecha); la reseña sigue viniendo del código.
+  const eventos: typeof agendaEvents =
+    language === 'es' && eventosCms.length
+      ? [...eventosCms]
+          .sort((a, b) => text(a, 'fecha').localeCompare(text(b, 'fecha')))
+          .map((r) => {
+            const base = agendaEvents.find((b) => b.id === r.slug) ?? agendaEvents[0];
+            return {
+              ...base,
+              id: r.slug,
+              title: text(r, 'title', base.title),
+              date: formatDate(text(r, 'fecha'), base.date),
+              time: text(r, 'hora', base.time),
+              location: text(r, 'lugar', base.location),
+              shortDesc: text(r, 'resumen', base.shortDesc),
+              fullDesc: text(r, 'descripcion', base.fullDesc),
+              price: text(r, 'precio', base.price),
+              image: imageUrl(r, 'imagen', base.image),
+              video: text(r, 'video_enlace', base.video),
+            };
+          })
+      : agendaEvents;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -110,7 +133,7 @@ export default function AgendaSection() {
           </button>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 flex-grow max-w-5xl">
-            {agendaEvents.map((event) => (
+            {eventos.map((event) => (
             <motion.div
               layoutId={`card-${event.id}`}
               key={event.id}
