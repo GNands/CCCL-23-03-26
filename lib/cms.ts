@@ -164,3 +164,35 @@ export function list(record: CmsRecord | undefined, field: string, fallback: str
 export function byOrder(records: CmsRecord[]): CmsRecord[] {
   return [...records].sort((a, b) => num(a, 'orden') - num(b, 'orden'));
 }
+
+/* ------------------------------------------------------------------ */
+/* Textos del sitio (colección "textos-del-sitio")                     */
+/* ------------------------------------------------------------------ */
+
+/** Primer campo con texto entre varias claves posibles (por si el CMS nombra distinto un campo). */
+export function pick(record: CmsRecord | undefined, fields: string[], fallback = ''): string {
+  for (const f of fields) {
+    const v = text(record, f);
+    if (v) return v;
+  }
+  return fallback;
+}
+
+/**
+ * Devuelve una función para obtener el registro de una sección de una página
+ * de la colección "textos-del-sitio". Ejemplo: const sec = useSiteSections('inicio'); sec('portada').
+ * Si no está en español, o el CMS no responde, devuelve undefined y la web usa su texto de respaldo.
+ */
+export function useSiteSections(pagina: string, enabled = true): (seccion: string) => CmsRecord | undefined {
+  const registros = useCmsCollection('textos-del-sitio');
+  return (seccion: string) =>
+    enabled
+      ? registros.find((r) => text(r, 'pagina') === pagina && text(r, 'seccion') === seccion)
+      : undefined;
+}
+
+/** Separa un título en "todo menos la última palabra" y "última palabra" (la última va con otro estilo). */
+export function splitLast(title: string): [string, string] {
+  const i = title.trim().lastIndexOf(' ');
+  return i < 0 ? ['', title.trim()] : [title.slice(0, i).trim(), title.slice(i + 1).trim()];
+}

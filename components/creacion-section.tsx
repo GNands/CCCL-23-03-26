@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, X } from 'lucide-react';
+import { useAppContext } from '@/components/app-provider';
+import { useSiteSections, pick, text, splitLast } from '@/lib/cms';
 
 const creacionData = [
   {
@@ -92,6 +94,8 @@ const creacionData = [
 export default function CreacionSection() {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [selectedItem, setSelectedItem] = useState<typeof creacionData[0] | null>(null);
+  const { language } = useAppContext();
+  const cab = useSiteSections('inicio', language === 'es')('creacion');
   const [modalTab, setModalTab] = useState<'info' | 'galeria' | 'medios'>('info');
 
   const handleSelectItem = (item: typeof creacionData[0]) => {
@@ -127,18 +131,18 @@ export default function CreacionSection() {
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-16 gap-6">
           <div className="group flex items-center gap-4">
             <div className="flex flex-col">
-              <span className="text-[10px] uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 font-bold mb-2">Portafolio</span>
+              <span className="text-[10px] uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 font-bold mb-2">{text(cab, 'etiqueta', 'Portafolio')}</span>
               <h2 className="text-4xl md:text-6xl font-serif font-bold tracking-tight text-slate-900 dark:text-white uppercase">
-                Creación
+                {text(cab, 'title', 'Creación')}
               </h2>
             </div>
           </div>
           <div className="max-w-md text-right md:text-right">
             <p className="text-amber-600 dark:text-amber-500 text-xs uppercase tracking-widest font-bold mb-2">
-              Artes Escénicas & Conciertos
+              {text(cab, 'subtitulo', 'Artes Escénicas & Conciertos')}
             </p>
             <p className="text-slate-500 dark:text-slate-400 text-sm font-light leading-relaxed">
-              Explora nuestras producciones originales donde la tradición se encuentra con la vanguardia escénica.
+              {text(cab, 'texto', 'Explora nuestras producciones originales donde la tradición se encuentra con la vanguardia escénica.')}
             </p>
           </div>
         </div>

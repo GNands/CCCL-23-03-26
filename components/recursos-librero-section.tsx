@@ -5,6 +5,7 @@ import { Image as ImageIcon, FileText, Users, BookOpen } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAppContext } from '@/components/app-provider';
+import { useSiteSections, pick, text, splitLast } from '@/lib/cms';
 
 const resources = [
   {
@@ -46,7 +47,9 @@ const resources = [
 ];
 
 export default function RecursosLibreroSection() {
-  const { t } = useAppContext();
+  const { t, language } = useAppContext();
+  const cab = useSiteSections('inicio', language === 'es')('recursos');
+  const [tituloA, tituloB] = splitLast(text(cab, 'title', t('recursos.title') + ' ' + t('recursos.title2')));
 
   return (
     <section id="recursos" className="relative z-10 py-32 w-full">
@@ -54,10 +57,10 @@ export default function RecursosLibreroSection() {
         <div className="flex flex-col md:flex-row items-center justify-between mb-24">
           <div className="max-w-2xl mb-8 md:mb-0">
             <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 dark:text-white mb-4 transition-colors duration-500">
-              {t('recursos.title')} <span className="text-amber-500">{t('recursos.title2')}</span>
+              {tituloA} <span className="text-amber-500">{tituloB}</span>
             </h2>
             <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed transition-colors duration-500">
-              {t('recursos.subtitle')}
+              {text(cab, 'texto', t('recursos.subtitle'))}
             </p>
           </div>
         </div>

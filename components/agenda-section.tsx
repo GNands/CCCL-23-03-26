@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Calendar, Clock, MapPin, X, Ticket, Download, ArrowRight } from 'lucide-react';
 import { useAppContext } from '@/components/app-provider';
+import { useSiteSections, pick, text, splitLast } from '@/lib/cms';
 
 const agendaEvents = [
   {
@@ -51,7 +52,8 @@ const agendaEvents = [
 
 export default function AgendaSection() {
   const [selectedEvent, setSelectedEvent] = useState<typeof agendaEvents[0] | null>(null);
-  const { t } = useAppContext();
+  const { t, language } = useAppContext();
+  const cab = useSiteSections('inicio', language === 'es')('agenda');
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -92,12 +94,12 @@ export default function AgendaSection() {
 
       <div className="relative z-10 px-6 lg:px-10 max-w-[1400px] mx-auto w-full">
         <div className="text-center mb-16 pt-12 md:pt-20">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-amber-600 dark:text-amber-500 font-bold mb-4 block">Programación</span>
+          <span className="text-[10px] uppercase tracking-[0.3em] text-amber-600 dark:text-amber-500 font-bold mb-4 block">{text(cab, 'etiqueta', 'Programación')}</span>
           <h2 className="text-4xl md:text-5xl font-serif font-bold tracking-tight text-slate-900 dark:text-white mb-4 transition-colors duration-500">
-            {t('agenda.title')}
+            {text(cab, 'title', t('agenda.title'))}
           </h2>
           <p className="text-lg md:text-xl font-serif italic text-slate-600 dark:text-slate-300 max-w-2xl mx-auto transition-colors duration-500">
-            Sumérgete en nuestra variada programación de actividades artísticas y formativas
+            {text(cab, 'texto', 'Sumérgete en nuestra variada programación de actividades artísticas y formativas')}
           </p>
         </div>
 
@@ -167,8 +169,8 @@ export default function AgendaSection() {
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </motion.div>
-          <Link href="/agenda" className="relative overflow-hidden group border border-amber-500 px-8 py-3 text-amber-400 hover:text-amber-300 uppercase tracking-[0.2em] font-medium text-sm md:text-base transition-colors whitespace-nowrap">
-            <span className="relative z-10">Entérate aquí de todos los eventos</span>
+          <Link href={text(cab, 'enlace_del_boton', '/agenda')} className="relative overflow-hidden group border border-amber-500 px-8 py-3 text-amber-400 hover:text-amber-300 uppercase tracking-[0.2em] font-medium text-sm md:text-base transition-colors whitespace-nowrap">
+            <span className="relative z-10">{text(cab, 'texto_del_boton', 'Entérate aquí de todos los eventos')}</span>
             {/* Shine effect */}
             <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent animate-[shimmer_3s_infinite_ease-in-out] pointer-events-none" />
           </Link>
