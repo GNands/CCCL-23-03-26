@@ -5,7 +5,7 @@ import { Image as ImageIcon, FileText, Users, BookOpen } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAppContext } from '@/components/app-provider';
-import { useSiteSections, pick, text, splitLast } from '@/lib/cms';
+import { useSiteSections, useCards, text, splitLast } from '@/lib/cms';
 
 const resources = [
   {
@@ -49,6 +49,13 @@ const resources = [
 export default function RecursosLibreroSection() {
   const { t, language } = useAppContext();
   const cab = useSiteSections('inicio', language === 'es')('recursos');
+  const tarjetas = useCards('recursos', 'categorias', language === 'es');
+  const items = tarjetas.length
+    ? tarjetas.map((r) => {
+        const base = resources.find((b) => b.type === r.slug) ?? resources[0];
+        return { ...base, type: r.slug, title: text(r, 'title', base.title), description: text(r, 'descripcion', base.description), link: text(r, 'enlace', base.link) };
+      })
+    : resources;
   const [tituloA, tituloB] = splitLast(text(cab, 'title', t('recursos.title') + ' ' + t('recursos.title2')));
 
   return (
@@ -73,7 +80,7 @@ export default function RecursosLibreroSection() {
 
           {/* Books */}
           <div className="relative z-10 flex flex-col md:flex-row items-end justify-center gap-6 md:gap-12 pb-8 px-4">
-            {resources.map((resource, idx) => (
+            {items.map((resource, idx) => (
               <Link href={resource.link} key={idx} className="block group perspective-1000">
                 <motion.div 
                   initial={{ opacity: 0, y: 50, rotateX: 10 }}

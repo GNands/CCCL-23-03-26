@@ -13,7 +13,7 @@ import { ChevronRight, FileText } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAppContext } from '@/components/app-provider';
-import { useSiteSections, pick, text, splitLast } from '@/lib/cms';
+import { useSiteSections, useCards, pick, text, splitLast } from '@/lib/cms';
 
 const educatividadData = [
   {
@@ -45,6 +45,14 @@ export default function Home() {
   const centro = sec('el-centro');
   const educ = sec('educatividad');
   const cta = sec('cta-final');
+  const programas = useCards('educatividad', 'programas', language === 'es');
+  // Texto desde el CMS; las imágenes siguen siendo las del código mientras no se carguen en el CMS.
+  const educatividadItems = programas.length
+    ? programas.map((r) => {
+        const base = educatividadData.find((b) => b.id === r.slug) ?? educatividadData[0];
+        return { ...base, id: r.slug, title: text(r, 'title', base.title), description: text(r, 'descripcion', base.description) };
+      })
+    : educatividadData;
   const [portadaA, portadaB] = splitLast(text(portada, 'title', 'Chimango Lares'));
   const [centroA, centroB] = splitLast(text(centro, 'title', t('elcentro.title1') + ' ' + t('elcentro.title2')));
   const [ctaA, ctaB] = splitLast(text(cta, 'title', t('cta.title1') + ' ' + t('cta.title2')));
@@ -167,7 +175,7 @@ export default function Home() {
               {/* Divider Line */}
               <div className="hidden md:block absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-px h-3/4 bg-emerald-500/30" />
               
-              {educatividadData.map((item, idx) => (
+              {educatividadItems.map((item, idx) => (
                 <EducatividadCard 
                   key={idx}
                   id={item.id}

@@ -196,3 +196,10 @@ export function splitLast(title: string): [string, string] {
   const i = title.trim().lastIndexOf(' ');
   return i < 0 ? ['', title.trim()] : [title.slice(0, i).trim(), title.slice(i + 1).trim()];
 }
+
+/** Tarjetas (colección "tarjetas") de una página y sección, ordenadas por "orden". Vacío si no es español o falla el CMS. */
+export function useCards(pagina: string, seccion: string, enabled = true): CmsRecord[] {
+  const registros = useCmsCollection('tarjetas');
+  if (!enabled) return [];
+  return byOrder(registros.filter((r) => text(r, 'pagina') === pagina && text(r, 'seccion') === seccion));
+}

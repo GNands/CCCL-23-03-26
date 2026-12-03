@@ -6,7 +6,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, X } from 'lucide-react';
 import { useAppContext } from '@/components/app-provider';
-import { useSiteSections, pick, text, splitLast } from '@/lib/cms';
+import { useSiteSections, useCards, imageUrl, text } from '@/lib/cms';
 
 const creacionData = [
   {
@@ -96,6 +96,21 @@ export default function CreacionSection() {
   const [selectedItem, setSelectedItem] = useState<typeof creacionData[0] | null>(null);
   const { language } = useAppContext();
   const cab = useSiteSections('inicio', language === 'es')('creacion');
+  const tarjetas = useCards('creacion', 'proyectos', language === 'es');
+  // Si el CMS tiene tarjetas, mandan el texto y la imagen del CMS; lo que falte sale del código.
+  const items: typeof creacionData = tarjetas.length
+    ? tarjetas.map((r) => {
+        const base = creacionData.find((b) => b.id === r.slug) ?? creacionData[0];
+        return {
+          ...base,
+          id: r.slug,
+          title: text(r, 'title', base.title),
+          subtitle: text(r, 'subtitulo', base.subtitle),
+          description: text(r, 'descripcion', base.description),
+          image: imageUrl(r, 'imagen', base.image),
+        };
+      })
+    : creacionData;
   const [modalTab, setModalTab] = useState<'info' | 'galeria' | 'medios'>('info');
 
   const handleSelectItem = (item: typeof creacionData[0]) => {
@@ -149,7 +164,7 @@ export default function CreacionSection() {
 
         {/* Bookshelf Layout */}
         <div className="flex h-[700px] w-full gap-2 md:gap-4 overflow-hidden rounded-3xl border border-amber-500/10 shadow-2xl bg-white dark:bg-slate-900">
-          {creacionData.map((item, idx) => {
+          {items.map((item, idx) => {
             const isHovered = hoveredIdx === idx;
             
             return (

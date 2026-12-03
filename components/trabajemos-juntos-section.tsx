@@ -6,7 +6,7 @@ import { ArrowUpRight, Music, Sparkles, Briefcase } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAppContext } from '@/components/app-provider';
-import { useSiteSections, pick, text, splitLast } from '@/lib/cms';
+import { useSiteSections, useCards, text, splitLast } from '@/lib/cms';
 
 const services = [
   {
@@ -39,6 +39,13 @@ export default function TrabajemosJuntosSection() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const { t, language } = useAppContext();
   const cab = useSiteSections('inicio', language === 'es')('trabajemos-juntos');
+  const tarjetas = useCards('trabajemos-juntos', 'servicios', language === 'es');
+  const items = tarjetas.length
+    ? tarjetas.map((r) => {
+        const base = services.find((b) => b.id === r.slug) ?? services[0];
+        return { ...base, id: r.slug, title: text(r, 'title', base.title), description: text(r, 'descripcion', base.description) };
+      })
+    : services;
   const [tituloA, tituloB] = splitLast(text(cab, 'title', 'Trabajemos juntos'));
 
   useEffect(() => {
@@ -87,7 +94,7 @@ export default function TrabajemosJuntosSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 mb-16 max-w-6xl mx-auto">
-          {services.map((service, idx) => (
+          {items.map((service, idx) => (
             <Link key={idx} href={`/trabajemos-juntos/${service.id}`}>
               <motion.div 
                 initial={{ opacity: 0, y: 30 }}
