@@ -1,6 +1,7 @@
 'use client';
 
 import Sidebar from '@/components/sidebar';
+import { useSection, splitSlot, splitLast, list, text } from '@/lib/cms';
 import DynamicText from '@/components/dynamic-text';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -43,6 +44,11 @@ const recursos = [
 ];
 
 export default function RecursosPage() {
+  const portada = useSection('recursos', 'portada');
+  const intro = useSection('recursos', 'introduccion');
+  const tituloPartes = text(portada, 'title', 'Nuestra memoria viva').split(' ');
+  const tituloResto = tituloPartes.slice(0, -2).join(' ');
+  const tituloFinal = tituloPartes.slice(-2).join(' ');
   return (
     <main className="relative min-h-screen bg-stone-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-sans overflow-x-hidden selection:bg-blue-500/30 transition-colors duration-500">
       <Sidebar />
@@ -64,19 +70,19 @@ export default function RecursosPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-stone-50 dark:from-slate-950 via-stone-50/50 dark:via-slate-950/50 to-transparent pointer-events-none z-0 transition-colors duration-500" />
 
         <div className="relative z-10 px-6 lg:px-10 max-w-4xl mx-auto flex flex-col items-center w-full mt-20">
-          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-purple-600 dark:text-purple-500 mb-4">Archivo</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-purple-600 dark:text-purple-500 mb-4">{text(portada, 'etiqueta', 'Archivo')}</span>
           <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-500 mb-4">
-            Nuestra <span className="italic font-light text-purple-500">memoria viva</span>
+            {tituloResto} <span className="italic font-light text-purple-500">{tituloFinal}</span>
           </h1>
           <h2 className="text-xl md:text-2xl font-light text-slate-800 dark:text-slate-200 transition-colors duration-500 italic">
             <DynamicText 
-              words={[
+              words={list(portada, 'texto', [
                 "Explora nuestro archivo documental y audiovisual", 
                 "Ponte al día con las últimas publicaciones", 
                 "Conoce los orígenes de todas las historias", 
                 "Déjate impresionar por nuestra colección privada de fotografías", 
                 "Descubre material inédito de todos los rincones del Perú"
-              ]} 
+              ])} 
               highlightClass="text-purple-600 dark:text-purple-400" 
             />
           </h2>
@@ -87,10 +93,10 @@ export default function RecursosPage() {
       <section className="relative z-10 py-24 w-full">
         <div className="relative z-10 px-6 lg:px-10 max-w-5xl mx-auto w-full">
           <div className="text-center mb-16">
-            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-purple-600 dark:text-purple-500 mb-4 block">Recursos</span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-slate-900 dark:text-white mb-6">Archivo y memoria</h2>
+            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-purple-600 dark:text-purple-500 mb-4 block">{text(intro, 'etiqueta', 'Recursos')}</span>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-slate-900 dark:text-white mb-6">{text(intro, 'title', 'Archivo y memoria')}</h2>
             <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mx-auto font-light">
-              El Centro Cultural Chimango Lares alberga un valioso archivo que documenta y preserva las expresiones culturales de los Andes peruanos. Ponemos a disposición del público esta colección de recursos fotográficos, audiovisuales y bibliográficos para fomentar la investigación, el aprendizaje y la valoración de nuestro patrimonio.
+              {text(intro, 'texto', 'El Centro Cultural Chimango Lares alberga un valioso archivo que documenta y preserva las expresiones culturales de los Andes peruanos. Ponemos a disposición del público esta colección de recursos fotográficos, audiovisuales y bibliográficos para fomentar la investigación, el aprendizaje y la valoración de nuestro patrimonio.')}
             </p>
           </div>
 

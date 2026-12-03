@@ -7,7 +7,7 @@ import Footer from '@/components/footer';
 import { ArrowLeft, Mail, Globe, Music } from 'lucide-react';
 import Sidebar from '@/components/sidebar';
 import { useAppContext } from '@/components/app-provider';
-import { useCmsCollection, byOrder, imageUrl, text } from '@/lib/cms';
+import { useCmsCollection, useSection, byOrder, imageUrl, text } from '@/lib/cms';
 
 const artistas = [
   {
@@ -63,6 +63,7 @@ const artistas = [
 export default function DirectorioPage() {
   const { language } = useAppContext();
   const registros = useCmsCollection('directorio-artistas');
+  const cab = useSection('directorio', 'encabezado');
   // Si el CMS tiene artistas, mandan esos (las habilidades salen del código si coincide el número del slug).
   const lista: typeof artistas =
     language === 'es' && registros.length
@@ -89,9 +90,9 @@ export default function DirectorioPage() {
         </Link>
 
         <div className="mb-16 text-center max-w-3xl mx-auto">
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6">Directorio de Artistas</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6">{text(cab, 'title', 'Directorio de Artistas')}</h1>
           <p className="text-lg text-slate-600 dark:text-slate-400">
-            Conoce a los profesionales, músicos, danzantes e investigadores que forman parte de nuestra red cultural y hacen posible la magia del Centro Cultural.
+            {text(cab, 'texto', 'Conoce a los profesionales, músicos, danzantes e investigadores que forman parte de nuestra red cultural y hacen posible la magia del Centro Cultural.')}
           </p>
         </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import Sidebar from '@/components/sidebar';
+import { useSection, splitSlot, list, text } from '@/lib/cms';
 import DynamicText from '@/components/dynamic-text';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -35,6 +36,9 @@ const programas = [
 ];
 
 export default function EducatividadPage() {
+  const portada = useSection('educatividad', 'portada');
+  const intro = useSection('educatividad', 'introduccion');
+  const [tituloAntes, tituloDespues] = splitSlot(text(portada, 'title', 'El arte que {}'));
   return (
     <main className="relative min-h-screen bg-stone-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-sans overflow-x-hidden selection:bg-blue-500/30 transition-colors duration-500">
       <Sidebar />
@@ -57,15 +61,15 @@ export default function EducatividadPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-stone-50 dark:from-slate-950 via-stone-50/50 dark:via-slate-950/50 to-transparent pointer-events-none z-0 transition-colors duration-500" />
 
         <div className="relative z-10 px-6 lg:px-10 max-w-4xl mx-auto flex flex-col items-center w-full mt-20">
-          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-emerald-600 dark:text-emerald-500 mb-4">Educación Viva</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-emerald-600 dark:text-emerald-500 mb-4">{text(portada, 'etiqueta', 'Educación Viva')}</span>
           <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-500 mb-4 text-center">
-            <span className="block">El arte que</span>
+            <span className="block">{tituloAntes}</span>
             <span className="block">
-              <DynamicText words={["Transforma", "Educa", "Conecta", "Perdura"]} highlightClass="text-emerald-500" />
+              <DynamicText words={list(portada, 'texto', ["Transforma", "Educa", "Conecta", "Perdura"])} highlightClass="text-emerald-500" />
             </span>
           </h1>
           <h2 className="text-xl md:text-2xl font-light text-slate-800 dark:text-slate-200 transition-colors duration-500 italic">
-            Descubre nuestros programas de formación y mediación cultural
+            {text(portada, 'subtitulo', 'Descubre nuestros programas de formación y mediación cultural')}
           </h2>
         </div>
       </section>
@@ -74,9 +78,9 @@ export default function EducatividadPage() {
       <section className="relative z-10 py-24 w-full">
         <div className="relative z-10 px-6 lg:px-10 max-w-5xl mx-auto w-full">
           <div className="text-center mb-24">
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-slate-900 dark:text-white mb-6">Aprende con nosotros</h2>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-slate-900 dark:text-white mb-6">{text(intro, 'title', 'Aprende con nosotros')}</h2>
             <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-3xl mx-auto font-light">
-              Creemos en el poder del arte como herramienta de transformación social. Nuestros programas educativos están diseñados para acercar la riqueza de nuestra cultura a las nuevas generaciones.
+              {text(intro, 'texto', 'Creemos en el poder del arte como herramienta de transformación social. Nuestros programas educativos están diseñados para acercar la riqueza de nuestra cultura a las nuevas generaciones.')}
             </p>
           </div>
 

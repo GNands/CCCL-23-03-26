@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { useAppContext } from '@/components/app-provider';
 
 /** Un registro tal como lo entrega el CMS: id, slug, fecha y sus campos por clave API. */
 export type CmsRecord = {
@@ -216,4 +217,20 @@ const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'S
 export function monthYear(value: string, fallback = ''): string {
   const m = /^(\d{4})-(\d{2})/.exec(value);
   return m ? `${MESES_CORTOS[Number(m[2]) - 1] ?? m[2]} ${m[1]}` : fallback;
+}
+
+/** Registro de una sección de una página, ya filtrado por idioma (solo español usa el CMS). */
+export function useSection(pagina: string, seccion: string): CmsRecord | undefined {
+  const { language } = useAppContext();
+  return useSiteSections(pagina, language === 'es')(seccion);
+}
+
+/**
+ * Divide un título con la marca "{}" en lo que va antes y después de la palabra animada.
+ * Ejemplo: "Vive la {} en primera fila" → ["Vive la", "en primera fila"].
+ * Sin marca, todo el título va antes de la palabra animada.
+ */
+export function splitSlot(title: string): [string, string] {
+  const i = title.indexOf('{}');
+  return i < 0 ? [title.trim(), ''] : [title.slice(0, i).trim(), title.slice(i + 2).trim()];
 }

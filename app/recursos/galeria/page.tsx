@@ -9,7 +9,7 @@ import Footer from '@/components/footer';
 import { ArrowLeft, ChevronLeft, ChevronRight, Play, Image as ImageIcon, X } from 'lucide-react';
 import Sidebar from '@/components/sidebar';
 import { useAppContext } from '@/components/app-provider';
-import { useCmsCollection, byOrder, imageUrl, text, num } from '@/lib/cms';
+import { useCmsCollection, useSection, byOrder, imageUrl, text, num } from '@/lib/cms';
 
 const galleryItems = [
   { id: 1, title: "Inicios en Ayacucho", type: "image", src: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&auto=format&fit=crop&q=80", year: "1990" },
@@ -32,6 +32,7 @@ function GaleriaContent() {
 
   const { language } = useAppContext();
   const registros = useCmsCollection('galerias');
+  const cab = useSection('galeria', 'encabezado');
   // Si el CMS tiene elementos de galería, mandan esos; si no, los de respaldo del código.
   const items: typeof galleryItems =
     language === 'es' && registros.length
@@ -53,10 +54,10 @@ function GaleriaContent() {
       </Link>
 
       <div className="mb-16 text-center max-w-3xl mx-auto">
-        <span className="text-[10px] uppercase tracking-[0.3em] text-amber-600 dark:text-amber-500 font-bold mb-4 block">Archivo Visual</span>
-        <h1 className="text-4xl md:text-6xl font-serif font-bold text-slate-900 dark:text-white mb-6">Galería y Videoteca</h1>
+        <span className="text-[10px] uppercase tracking-[0.3em] text-amber-600 dark:text-amber-500 font-bold mb-4 block">{text(cab, 'etiqueta', 'Archivo Visual')}</span>
+        <h1 className="text-4xl md:text-6xl font-serif font-bold text-slate-900 dark:text-white mb-6">{text(cab, 'title', 'Galería y Videoteca')}</h1>
         <p className="text-lg text-slate-600 dark:text-slate-400 font-light">
-          Nuestra memoria colectiva capturada en imágenes y sonidos. Un registro histórico de la danza, la música y la vida en el Centro Cultural.
+          {text(cab, 'texto', 'Nuestra memoria colectiva capturada en imágenes y sonidos. Un registro histórico de la danza, la música y la vida en el Centro Cultural.')}
         </p>
       </div>
 
