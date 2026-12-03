@@ -6,6 +6,7 @@ import { ArrowUpRight, Music, Sparkles, Briefcase } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAppContext } from '@/components/app-provider';
+import { useSiteSections, useCards, text, splitLast } from '@/lib/cms';
 
 const services = [
   {
@@ -36,7 +37,16 @@ const mainImages = [
 
 export default function TrabajemosJuntosSection() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const { t } = useAppContext();
+  const { t, language } = useAppContext();
+  const cab = useSiteSections('inicio', language === 'es')('trabajemos-juntos');
+  const tarjetas = useCards('trabajemos-juntos', 'servicios', language === 'es');
+  const items = tarjetas.length
+    ? tarjetas.map((r) => {
+        const base = services.find((b) => b.id === r.slug) ?? services[0];
+        return { ...base, id: r.slug, title: text(r, 'title', base.title), description: text(r, 'descripcion', base.description) };
+      })
+    : services;
+  const [tituloA, tituloB] = splitLast(text(cab, 'title', 'Trabajemos juntos'));
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -52,14 +62,14 @@ export default function TrabajemosJuntosSection() {
       <div className="relative z-10 px-6 lg:px-10 max-w-[1400px] mx-auto w-full">
         <div className="flex flex-col lg:flex-row gap-12 items-center mb-20">
           <div className="w-full lg:w-1/2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 mb-4 block">Cooperemos</span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 mb-4 block">{text(cab, 'etiqueta', 'Cooperemos')}</span>
             <Link href="/trabajemos-juntos" className="group">
               <h2 className="text-4xl md:text-5xl lg:text-7xl font-serif font-bold tracking-tight text-slate-900 dark:text-white mb-6 transition-all duration-500 group-hover:text-amber-500 group-hover:drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]">
-                Trabajemos <span className="italic font-light text-amber-500 group-hover:text-amber-400">juntos</span>
+                {tituloA} <span className="italic font-light text-amber-500 group-hover:text-amber-400">{tituloB}</span>
               </h2>
             </Link>
             <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed transition-colors duration-500 font-light italic">
-              ¿Tienes una festividad o un evento corporativo? Te ofrecemos una experiencia acorde a tu necesidad.
+              {text(cab, 'texto', '¿Tienes una festividad o un evento corporativo? Te ofrecemos una experiencia acorde a tu necesidad.')}
             </p>
           </div>
           <div className="w-full lg:w-1/2 relative h-[300px] md:h-[400px] rounded-full overflow-hidden border-4 border-amber-500/30 shadow-[0_0_50px_rgba(245,158,11,0.15)] aspect-square lg:h-auto lg:max-w-[500px] mx-auto">
@@ -84,7 +94,7 @@ export default function TrabajemosJuntosSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 mb-16 max-w-6xl mx-auto">
-          {services.map((service, idx) => (
+          {items.map((service, idx) => (
             <Link key={idx} href={`/trabajemos-juntos/${service.id}`}>
               <motion.div 
                 initial={{ opacity: 0, y: 30 }}
@@ -114,8 +124,8 @@ export default function TrabajemosJuntosSection() {
         </div>
 
         <div className="flex justify-center mt-12">
-          <Link href="/trabajemos-juntos" className="group flex items-center gap-3 px-8 py-4 bg-transparent border border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-white rounded-full font-medium transition-all">
-            {t('servicios.btn')}
+          <Link href={text(cab, 'enlace_del_boton', '/trabajemos-juntos')} className="group flex items-center gap-3 px-8 py-4 bg-transparent border border-amber-500 text-amber-500 hover:bg-amber-500 hover:text-white rounded-full font-medium transition-all">
+            {text(cab, 'texto_del_boton', t('servicios.btn'))}
             <ArrowUpRight className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
           </Link>
         </div>

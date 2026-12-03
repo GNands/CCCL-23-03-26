@@ -17,5 +17,11 @@ return [
     'collections'   => [    // colecciones que la web puede pedir
         'el-centro-contenido',
         'el-centro-diapositivas',
+        'textos-del-sitio',
+        'tarjetas',
+        'galerias',
+        'eventos',
+        'directorio-artistas',
+        'articulos',
     ],
 ];

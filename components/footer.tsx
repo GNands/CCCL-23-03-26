@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useAppContext } from '@/components/app-provider';
+import { useSection, text } from '@/lib/cms';
 
 // Simplified BBC-style links
 const simplifiedLinks = [
@@ -66,6 +67,7 @@ const expandedLinks = [
 ];
 
 export default function Footer() {
+  const explora = useSection('pie-de-pagina', 'explora');
   const currentYear = new Date().getFullYear();
 
   return (
@@ -74,7 +76,7 @@ export default function Footer() {
         
         {/* Header / Title */}
         <div className="flex items-center justify-between mb-6 border-b border-[#444444] dark:border-[#333333] pb-4">
-          <h2 className="text-xl md:text-2xl font-bold text-white">Explora el Centro Cultural</h2>
+          <h2 className="text-xl md:text-2xl font-bold text-white">{text(explora, 'title', 'Explora el Centro Cultural')}</h2>
         </div>
 
         {/* Content Area - Always Expanded */}

@@ -12,6 +12,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { useAppContext } from '@/components/app-provider';
 
 /** Un registro tal como lo entrega el CMS: id, slug, fecha y sus campos por clave API. */
 export type CmsRecord = {
@@ -27,12 +28,12 @@ const PROXY_URL = '/cms.php';
 // Guardamos cada consulta para no repetirla si dos componentes piden la misma colección.
 const cache = new Map<string, Promise<CmsRecord[]>>();
 
-/** Pide todos los registros publicados de una colección (hasta 100). */
+/** Pide todos los registros publicados de una colección. */
 export function getCollection(collection: string): Promise<CmsRecord[]> {
   const cached = cache.get(collection);
   if (cached) return cached;
 
-  const request = fetch(`${PROXY_URL}?collection=${encodeURIComponent(collection)}&limit=100`)
+  const request = fetch(`${PROXY_URL}?collection=${encodeURIComponent(collection)}`)
     .then(async (res) => {
       if (!res.ok) throw new Error(`CMS respondió ${res.status}`);
       const json = (await res.json()) as CmsListResponse;
@@ -67,6 +68,28 @@ export function useCmsCollection(collection: string): CmsRecord[] {
   }, [collection]);
 
   return records;
+}
+
+/**
+ * Devuelve true cuando ya terminó de consultar las colecciones (con datos o sin ellos,
+ * si el CMS falló). Sirve para no mostrar el contenido de respaldo y luego cambiarlo
+ * por el del CMS segundos después (el "parpadeo").
+ */
+export function useCmsReady(collections: string[]): boolean {
+  const [ready, setReady] = useState(false);
+  const key = collections.join('|');
+
+  useEffect(() => {
+    let active = true;
+    Promise.all(key.split('|').map(getCollection)).then(() => {
+      if (active) setReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [key]);
+
+  return ready;
 }
 
 /* ------------------------------------------------------------------ */
@@ -141,4 +164,73 @@ export function list(record: CmsRecord | undefined, field: string, fallback: str
 /** Ordena registros por su campo "orden". */
 export function byOrder(records: CmsRecord[]): CmsRecord[] {
   return [...records].sort((a, b) => num(a, 'orden') - num(b, 'orden'));
+}
+
+/* ------------------------------------------------------------------ */
+/* Textos del sitio (colección "textos-del-sitio")                     */
+/* ------------------------------------------------------------------ */
+
+/** Primer campo con texto entre varias claves posibles (por si el CMS nombra distinto un campo). */
+export function pick(record: CmsRecord | undefined, fields: string[], fallback = ''): string {
+  for (const f of fields) {
+    const v = text(record, f);
+    if (v) return v;
+  }
+  return fallback;
+}
+
+/**
+ * Devuelve una función para obtener el registro de una sección de una página
+ * de la colección "textos-del-sitio". Ejemplo: const sec = useSiteSections('inicio'); sec('portada').
+ * Si no está en español, o el CMS no responde, devuelve undefined y la web usa su texto de respaldo.
+ */
+export function useSiteSections(pagina: string, enabled = true): (seccion: string) => CmsRecord | undefined {
+  const registros = useCmsCollection('textos-del-sitio');
+  return (seccion: string) =>
+    enabled
+      ? registros.find((r) => text(r, 'pagina') === pagina && text(r, 'seccion') === seccion)
+      : undefined;
+}
+
+/** Separa un título en "todo menos la última palabra" y "última palabra" (la última va con otro estilo). */
+export function splitLast(title: string): [string, string] {
+  const i = title.trim().lastIndexOf(' ');
+  return i < 0 ? ['', title.trim()] : [title.slice(0, i).trim(), title.slice(i + 1).trim()];
+}
+
+/** Tarjetas (colección "tarjetas") de una página y sección, ordenadas por "orden". Vacío si no es español o falla el CMS. */
+export function useCards(pagina: string, seccion: string, enabled = true): CmsRecord[] {
+  const registros = useCmsCollection('tarjetas');
+  if (!enabled) return [];
+  return byOrder(registros.filter((r) => text(r, 'pagina') === pagina && text(r, 'seccion') === seccion));
+}
+
+/** Convierte una fecha del CMS ("2025-05-16" o "2025-05-16T00:00:00Z") a "16/05/2025". */
+export function formatDate(value: string, fallback = ''): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : fallback;
+}
+
+const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+/** Convierte "2023-10-01" en "Oct 2023". */
+export function monthYear(value: string, fallback = ''): string {
+  const m = /^(\d{4})-(\d{2})/.exec(value);
+  return m ? `${MESES_CORTOS[Number(m[2]) - 1] ?? m[2]} ${m[1]}` : fallback;
+}
+
+/** Registro de una sección de una página, ya filtrado por idioma (solo español usa el CMS). */
+export function useSection(pagina: string, seccion: string): CmsRecord | undefined {
+  const { language } = useAppContext();
+  return useSiteSections(pagina, language === 'es')(seccion);
+}
+
+/**
+ * Divide un título con la marca "{}" en lo que va antes y después de la palabra animada.
+ * Ejemplo: "Vive la {} en primera fila" → ["Vive la", "en primera fila"].
+ * Sin marca, todo el título va antes de la palabra animada.
+ */
+export function splitSlot(title: string): [string, string] {
+  const i = title.indexOf('{}');
+  return i < 0 ? [title.trim(), ''] : [title.slice(0, i).trim(), title.slice(i + 2).trim()];
 }

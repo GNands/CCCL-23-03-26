@@ -1,6 +1,7 @@
 'use client';
 
 import Sidebar from '@/components/sidebar';
+import { useSection, splitSlot, list, text } from '@/lib/cms';
 import DynamicText from '@/components/dynamic-text';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -61,6 +62,9 @@ const proyectos = [
 ];
 
 export default function CreacionPage() {
+  const portada = useSection('creacion', 'portada');
+  const intro = useSection('creacion', 'introduccion');
+  const [tituloAntes, tituloDespues] = splitSlot(text(portada, 'title', 'Una ventana creativa a {}'));
   return (
     <main className="relative min-h-screen bg-stone-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-sans overflow-x-hidden selection:bg-amber-500/30 transition-colors duration-500">
       <Sidebar />
@@ -83,12 +87,12 @@ export default function CreacionPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-stone-50 dark:from-slate-950 via-stone-50/50 dark:via-slate-950/50 to-transparent pointer-events-none z-0 transition-colors duration-500" />
 
         <div className="relative z-10 px-6 lg:px-10 max-w-4xl mx-auto flex flex-col items-center w-full mt-20">
-          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 mb-4">Artes Escénicas & Conciertos</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 mb-4">{text(portada, 'etiqueta', 'Artes Escénicas & Conciertos')}</span>
           <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-500 mb-4">
-            Una ventana creativa a <DynamicText words={["Nuestra Cultura", "Nuevas Experiencias", "Historias Únicas"]} highlightClass="text-amber-500" />
+            {tituloAntes} <DynamicText words={list(portada, 'texto', ["Nuestra Cultura", "Nuevas Experiencias", "Historias Únicas"])} highlightClass="text-amber-500" /> {tituloDespues}
           </h1>
           <h2 className="text-xl md:text-2xl font-light text-slate-800 dark:text-slate-200 transition-colors duration-500 italic">
-            Un amplio abanico de experiencias escénicas
+            {text(portada, 'subtitulo', 'Un amplio abanico de experiencias escénicas')}
           </h2>
         </div>
       </section>
@@ -195,10 +199,10 @@ export default function CreacionPage() {
       <section className="relative z-10 py-24 w-full">
         <div className="max-w-[1600px] mx-auto w-full">
           <div className="text-center mb-24 px-6">
-            <h3 className="text-xs font-bold uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 mb-4">Portafolio</h3>
-            <h2 className="text-4xl md:text-6xl font-serif font-bold text-slate-900 dark:text-white mb-8">¡Celebramos el Perú y su herencia!</h2>
+            <h3 className="text-xs font-bold uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 mb-4">{text(intro, 'etiqueta', 'Portafolio')}</h3>
+            <h2 className="text-4xl md:text-6xl font-serif font-bold text-slate-900 dark:text-white mb-8">{text(intro, 'title', '¡Celebramos el Perú y su herencia!')}</h2>
             <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl mx-auto font-light">
-              En el Centro Cultural Chimango Lares hemos asumido el desafío creativo de tomar la esencia de nuestra cultura, sus luces y sombras, y transformarla en piezas artísticas que celebren los lazos imperecederos que nos unen y las raíces que nos alimentan.
+              {text(intro, 'texto', 'En el Centro Cultural Chimango Lares hemos asumido el desafío creativo de tomar la esencia de nuestra cultura, sus luces y sombras, y transformarla en piezas artísticas que celebren los lazos imperecederos que nos unen y las raíces que nos alimentan.')}
             </p>
           </div>
 

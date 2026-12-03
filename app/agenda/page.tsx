@@ -1,5 +1,6 @@
 'use client';
 
+import { useSection, splitSlot, list, text } from '@/lib/cms';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
@@ -84,6 +85,9 @@ const proximosEventos = [
 ];
 
 export default function AgendaPage() {
+  const portada = useSection('agenda', 'portada');
+  const intro = useSection('agenda', 'introduccion');
+  const [tituloAntes, tituloDespues] = splitSlot(text(portada, 'title', 'Vive la {} en primera fila'));
   const [version, setVersion] = useState<CalendarVersion>('grid');
   const [currentMonth, setCurrentMonth] = useState(new Date(2026, 2, 1)); // March 2026
   const [selectedDate, setSelectedDate] = useState(new Date(2026, 2, 23)); // Today-ish for the demo
@@ -316,16 +320,16 @@ export default function AgendaPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-stone-50 dark:from-slate-950 via-stone-50/50 dark:via-slate-950/50 to-transparent pointer-events-none z-0 transition-colors duration-500" />
         
         <div className="relative z-10 px-6 lg:px-10 max-w-4xl mx-auto flex flex-col items-center w-full mt-20">
-          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 mb-4">Explora</span>
+          <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-amber-600 dark:text-amber-500 mb-4">{text(portada, 'etiqueta', 'Explora')}</span>
           <h1 className="text-4xl md:text-5xl lg:text-7xl font-serif font-bold tracking-tight text-slate-900 dark:text-white transition-colors duration-500 mb-4 text-center">
-            <span className="block">Vive la</span>
+            <span className="block">{tituloAntes}</span>
             <span className="block">
-              <DynamicText words={["Cultura", "Música", "Danza", "Historia", "Experiencia"]} highlightClass="text-amber-600 dark:text-amber-500" />
+              <DynamicText words={list(portada, 'texto', ["Cultura", "Música", "Danza", "Historia", "Experiencia"])} highlightClass="text-amber-600 dark:text-amber-500" />
             </span>
-            <span className="block">en primera fila</span>
+            <span className="block">{tituloDespues}</span>
           </h1>
           <h2 className="text-xl md:text-2xl font-light text-slate-800 dark:text-slate-200 transition-colors duration-500 italic">
-            Descubre nuestros próximos eventos y espectáculos
+            {text(portada, 'subtitulo', 'Descubre nuestros próximos eventos y espectáculos')}
           </h2>
         </div>
       </section>
@@ -335,11 +339,11 @@ export default function AgendaPage() {
         {/* Header */}
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-slate-900 dark:text-white mb-4 transition-colors duration-500">
-            Nuestra programación
+            {text(intro, 'title', 'Nuestra programación')}
           </h2>
-          <h3 className="text-xs text-amber-600 dark:text-amber-500 font-bold mb-8 uppercase tracking-[0.2em]">Eventos destacados</h3>
+          <h3 className="text-xs text-amber-600 dark:text-amber-500 font-bold mb-8 uppercase tracking-[0.2em]">{text(intro, 'etiqueta', 'Eventos destacados')}</h3>
           <p className="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto transition-colors duration-500 font-light">
-            Mantente al día con todas las actividades, presentaciones, talleres y exposiciones que el Centro Cultural Chimango Lares tiene para ofrecer.
+            {text(intro, 'texto', 'Mantente al día con todas las actividades, presentaciones, talleres y exposiciones que el Centro Cultural Chimango Lares tiene para ofrecer.')}
           </p>
         </div>
 
