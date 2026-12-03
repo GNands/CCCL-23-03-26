@@ -8,7 +8,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Footer from '@/components/footer';
 import { Calendar, User, History, Users, Download } from 'lucide-react';
-import { useCmsCollection, text, list, paragraphs, imageUrl, byOrder } from '@/lib/cms';
+import { useCmsCollection, useCmsReady, text, list, paragraphs, imageUrl, byOrder } from '@/lib/cms';
 
 // Respaldo de las personas de "El Legado" (se usa si el CMS no responde).
 const legadoRespaldo = [
@@ -35,6 +35,8 @@ const legadoRespaldo = [
 export default function ElCentroPage() {
   // Contenido de la página desde el CMS (colección "el-centro-contenido").
   const registros = useCmsCollection('el-centro-contenido');
+  // La página se muestra cuando el CMS ya respondió (evita ver primero el texto de respaldo).
+  const listo = useCmsReady(['el-centro-contenido', 'el-centro-diapositivas']);
   const porSlug = (slug: string) => registros.find((r) => r.slug === slug);
   const porTipo = (tipo: string) => byOrder(registros.filter((r) => text(r, 'tipo_de_bloque') === tipo));
 
@@ -64,7 +66,7 @@ export default function ElCentroPage() {
   const dossierUrl = text(director, 'enlace', '/dossier-artistico-director.pdf');
 
   return (
-    <main className="relative min-h-screen bg-stone-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-sans overflow-x-hidden selection:bg-blue-500/30 pt-20 transition-colors duration-500">
+    <main style={{ opacity: listo ? 1 : 0, transition: 'opacity 400ms ease' }} className="relative min-h-screen bg-stone-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-sans overflow-x-hidden selection:bg-blue-500/30 pt-20 transition-colors duration-500">
       <Sidebar />
       
       {/* Portada */}

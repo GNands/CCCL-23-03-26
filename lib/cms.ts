@@ -69,6 +69,28 @@ export function useCmsCollection(collection: string): CmsRecord[] {
   return records;
 }
 
+/**
+ * Devuelve true cuando ya terminó de consultar las colecciones (con datos o sin ellos,
+ * si el CMS falló). Sirve para no mostrar el contenido de respaldo y luego cambiarlo
+ * por el del CMS segundos después (el "parpadeo").
+ */
+export function useCmsReady(collections: string[]): boolean {
+  const [ready, setReady] = useState(false);
+  const key = collections.join('|');
+
+  useEffect(() => {
+    let active = true;
+    Promise.all(key.split('|').map(getCollection)).then(() => {
+      if (active) setReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [key]);
+
+  return ready;
+}
+
 /* ------------------------------------------------------------------ */
 /* Ayudantes para leer campos sin romper la web si vienen vacíos.      */
 /* ------------------------------------------------------------------ */
