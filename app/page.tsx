@@ -13,7 +13,7 @@ import { ChevronRight, FileText } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useAppContext } from '@/components/app-provider';
-import { useSiteSections, useCards, pick, text, splitLast } from '@/lib/cms';
+import { useSiteSections, useCards, imageUrl, pick, text, splitLast } from '@/lib/cms';
 
 const educatividadData = [
   {
@@ -50,7 +50,9 @@ export default function Home() {
   const educatividadItems = programas.length
     ? programas.map((r) => {
         const base = educatividadData.find((b) => b.id === r.slug) ?? educatividadData[0];
-        return { ...base, id: r.slug, title: text(r, 'title', base.title), description: text(r, 'descripcion', base.description) };
+        const foto = imageUrl(r, 'imagen');
+        // La foto del CMS pasa a ser la primera; las demás siguen siendo las del código.
+        return { ...base, id: r.slug, title: text(r, 'title', base.title), description: text(r, 'descripcion', base.description), images: foto ? [foto, ...base.images.slice(1)] : base.images };
       })
     : educatividadData;
   const [portadaA, portadaB] = splitLast(text(portada, 'title', 'Chimango Lares'));
