@@ -8,6 +8,8 @@ import { useSearchParams } from 'next/navigation';
 import Footer from '@/components/footer';
 import { ArrowLeft, ChevronLeft, ChevronRight, Play, Image as ImageIcon, X } from 'lucide-react';
 import Sidebar from '@/components/sidebar';
+import { useAppContext } from '@/components/app-provider';
+import { useCmsCollection, byOrder, imageUrl, text, num } from '@/lib/cms';
 
 const galleryItems = [
   { id: 1, title: "Inicios en Ayacucho", type: "image", src: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&auto=format&fit=crop&q=80", year: "1990" },
@@ -28,7 +30,20 @@ function GaleriaContent() {
     initialTag === 'fotos' ? 'image' : initialTag === 'videos' ? 'video' : 'all'
   );
 
-  const filteredItems = filter === 'all' ? galleryItems : galleryItems.filter(item => item.type === filter);
+  const { language } = useAppContext();
+  const registros = useCmsCollection('galerias');
+  // Si el CMS tiene elementos de galería, mandan esos; si no, los de respaldo del código.
+  const items: typeof galleryItems =
+    language === 'es' && registros.length
+      ? byOrder(registros.filter((r) => text(r, 'pagina') === 'galeria')).map((r, i) => ({
+          id: num(r, 'orden', i + 1),
+          title: text(r, 'title'),
+          type: text(r, 'tipo_de_medio', 'image'),
+          src: imageUrl(r, 'archivo'),
+          year: text(r, 'ano'),
+        }))
+      : galleryItems;
+  const filteredItems = filter === 'all' ? items : items.filter(item => item.type === filter);
 
   return (
     <div className="max-w-7xl mx-auto px-6 lg:px-10 py-12">

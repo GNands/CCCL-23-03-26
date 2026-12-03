@@ -209,3 +209,11 @@ export function formatDate(value: string, fallback = ''): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
   return m ? `${m[3]}/${m[2]}/${m[1]}` : fallback;
 }
+
+const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+/** Convierte "2023-10-01" en "Oct 2023". */
+export function monthYear(value: string, fallback = ''): string {
+  const m = /^(\d{4})-(\d{2})/.exec(value);
+  return m ? `${MESES_CORTOS[Number(m[2]) - 1] ?? m[2]} ${m[1]}` : fallback;
+}

@@ -6,6 +6,8 @@ import Link from 'next/link';
 import Footer from '@/components/footer';
 import { ArrowLeft, Mail, Globe, Music } from 'lucide-react';
 import Sidebar from '@/components/sidebar';
+import { useAppContext } from '@/components/app-provider';
+import { useCmsCollection, byOrder, imageUrl, text } from '@/lib/cms';
 
 const artistas = [
   {
@@ -59,6 +61,23 @@ const artistas = [
 ];
 
 export default function DirectorioPage() {
+  const { language } = useAppContext();
+  const registros = useCmsCollection('directorio-artistas');
+  // Si el CMS tiene artistas, mandan esos (las habilidades salen del código si coincide el número del slug).
+  const lista: typeof artistas =
+    language === 'es' && registros.length
+      ? byOrder(registros).map((r, i) => {
+          const base = artistas.find((b) => `artista-${b.id}` === r.slug);
+          return {
+            id: base?.id ?? 100 + i,
+            name: text(r, 'title', base?.name ?? ''),
+            role: text(r, 'especialidad', base?.role ?? ''),
+            bio: text(r, 'biografia', base?.bio ?? ''),
+            image: imageUrl(r, 'foto', base?.image ?? artistas[0].image),
+            skills: base?.skills ?? [],
+          };
+        })
+      : artistas;
   return (
     <main className="relative min-h-screen bg-stone-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 font-sans overflow-x-hidden selection:bg-rose-500/30 pt-20 transition-colors duration-500">
       <Sidebar />
@@ -77,7 +96,7 @@ export default function DirectorioPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {artistas.map((artista, idx) => (
+          {lista.map((artista, idx) => (
             <motion.div 
               key={artista.id}
               initial={{ opacity: 0, y: 20 }}

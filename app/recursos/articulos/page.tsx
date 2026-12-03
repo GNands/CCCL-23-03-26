@@ -6,6 +6,8 @@ import Link from 'next/link';
 import Footer from '@/components/footer';
 import { ArrowLeft, Search, FileText, ChevronRight } from 'lucide-react';
 import Sidebar from '@/components/sidebar';
+import { useAppContext } from '@/components/app-provider';
+import { useCmsCollection, byOrder, monthYear, text, num } from '@/lib/cms';
 
 const keywords = ["Herencia Chanka", "Cultura Peruana", "Fiestas en Octubre", "Danza de las Tijeras", "Música Andina"];
 
@@ -53,7 +55,20 @@ export default function ArticulosPage() {
     return () => clearInterval(interval);
   }, []);
 
-  const filteredArticles = articles.filter(article => {
+  const { language } = useAppContext();
+  const registros = useCmsCollection('articulos');
+  // Si el CMS tiene artículos, mandan esos; si no, los de respaldo del código.
+  const articulosActivos: typeof articles =
+    language === 'es' && registros.length
+      ? byOrder(registros).map((r, i) => ({
+          id: num(r, 'orden', i + 1),
+          title: text(r, 'title'),
+          category: text(r, 'categoria'),
+          author: text(r, 'autor'),
+          date: monthYear(text(r, 'fecha'), text(r, 'fecha')),
+        }))
+      : articles;
+  const filteredArticles = articulosActivos.filter(article => {
     const matchesSearch = article.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           article.author.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory ? article.category === selectedCategory : true;
